@@ -35,6 +35,7 @@ $ rpi-build [option tasks] release target
 
 Examples
 --------
+Output and logs are filtered to highlight important commands.
 
 ### Build and install Linux 3.14.3 from linux.org on the Raspberry Pi itself.
 This takes > 3.5 hours
@@ -53,61 +54,44 @@ Package: rpi_firmware
 Package: uboot
 Package: linux_org
 wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/raspberrypi-firmware-f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz' 'https://github.com/raspberrypi/firmware/archive/f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz'
-[...]
 wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/git.denx.de--p-u-boot-u-boot-arm.git-cc49da249cf2f380d2fed5571fad65ce6494fc95.tar.bz2' 'http://git.denx.de/?p=u-boot/u-boot-arm.git;a=snapshot;h=cc49da249cf2f380d2fed5571fad65ce6494fc95;sf=tbz2'
-[...]
 wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/linux-3.14.3.tar.xz' 'https://www.kernel.org/pub/linux/kernel/v3.x/linux-3.14.3.tar.xz'
-[...]
 Target 'fetch' done
 
 tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/raspberrypi-firmware-f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz
-[...]
 tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/git.denx.de--p-u-boot-u-boot-arm.git-cc49da249cf2f380d2fed5571fad65ce6494fc95.tar.bz2
-[...]
 tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/linux-3.14.3.tar.xz
-[...]
 Target 'unpack' done
 
 Linux kernel version: 3.14.3
 Target 'patch' done
 
 cd /home/pi/workdir/linux && ARCH=arm  make bcm2835_defconfig
-[...]
 cp /home/pi/workdir/linux/.config /home/pi/workdir/linux/.config.defconfig
 cd /home/pi/workdir/linux && scripts/config --enable CONFIG_IKCONFIG
 cd /home/pi/workdir/linux && scripts/config --enable CONFIG_IKCONFIG_PROC
 cd /home/pi/workdir/linux && yes "" | ARCH=arm  make oldconfig
-[...]
 cd /home/pi/workdir/linux && scripts/config --enable PROC_DEVICETREE
 cd /home/pi/workdir/linux && yes "" | ARCH=arm  make oldconfig
-[...]
 Target 'config' done
 
 cd /home/pi/workdir/linux && ARCH=arm  make -j2
-[...]
 cd /home/pi/workdir/u-boot &&  ./MAKEALL --continue rpi_b
-[...]
 /home/pi/workdir/u-boot/tools/mkimage -T script -d /home/pi/workdir/boot.scr /home/pi/workdir/boot.scr.uimg
-[...]
 Target 'kbuild' done
 
-[...]
 cd /home/pi/workdir/linux && ARCH=arm  make INSTALL_MOD_PATH=/home/pi/workdir/modules firmware_install
-[...]
 Target 'kmodules' done
 
 Target 'external' done
 
 rm -rf /home/pi/workdir/out
 mkdir -p /home/pi/workdir/out
-[...]
 Target 'build' done
 
 Update rpi-update to ensure FW_REPOLOCAL support:
 sudo wget https://raw.github.com/Hexxeh/rpi-update/master/rpi-update -O /usr/bin/rpi-update && sudo chmod +x /usr/bin/rpi-update
-[...]
 sudo UPDATE_SELF=0 SKIP_BACKUP=1 SKIP_REPODELETE=0 SKIP_DOWNLOAD=1 FW_REPOLOCAL=/home/pi/workdir/out rpi-update '2014-06-03 22:00:41 +0000'
-[...]
 Target 'install' done
 
 $ sudo reboot
@@ -132,7 +116,6 @@ $ rpi-build use[stdlib] rpi_linux_master menuconfig
 Show the configuration changes
 ```text
 $ rpi-build use[stdlib] rpi_linux_master diffconfig
-[...]
  IPV6 m -> y
  LOCALVERSION "" -> "+"
 ```
@@ -214,12 +197,9 @@ Start: 2014-06-03 20:53:21 +0200
 Commandline arguments: log ipv6_linux build
 
 Workdir: /home/pi/ipv6/workdir
-[...]
 
 $ tail workdir/build.log
-[...]
 Target 'build' done
-
 
 End: 2014-06-03 22:22:29 +0200
 
@@ -227,13 +207,6 @@ End: 2014-06-03 22:22:29 +0200
 Then we test the kernel before we release it:
 ```text
 $ rpi-build ipv6_linux install SSHIP=<ip address of Raspberry Pi>
-Workdir: /home/pi/ipv6/workdir
-Release: ipv6_linux
-Package: issue106
-Package: rpi_tools
-Package: rpi_firmware
-Package: rpi_linux
-Package: ipv6
 cd /home/pi/ipv6/workdir/out; tar -zcf /home/pi/ipv6/workdir/archive.tar.gz *
 Target 'archive' done
 
@@ -276,12 +249,6 @@ Release it
 ```text
 $ rpi-build ipv6_linux commit
 Workdir: /home/pi/ipv6/workdir
-Release: ipv6_linux
-Package: issue106
-Package: rpi_tools
-Package: rpi_firmware
-Package: rpi_linux
-Package: ipv6
 rm -rf /home/pi/ipv6/rpi-firmware/*
 cp -a /home/pi/ipv6/workdir/out/* /home/pi/ipv6/rpi-firmware
 rm -rf /home/pi/ipv6/rpi-firmware/modules/*/{source,build}
@@ -293,13 +260,6 @@ Based on the offical kernel.
 Target 'commit' done
 
 $ rpi-build ipv6_linux push
-Workdir: /home/pi/ipv6/workdir
-Release: ipv6_linux
-Package: issue106
-Package: rpi_tools
-Package: rpi_firmware
-Package: rpi_linux
-Package: ipv6
 cd /home/pi/ipv6/rpi-firmware && git push origin master
 Username for 'https://github.com': notro
 Password for 'https://notro@github.com':
@@ -380,12 +340,9 @@ rpi-build log ipv6_linux_next commit clean
 Push
 ```text
 $ rpi-build ipv6_linux_next push
-[...]
 cd /home/pi/ipv6/rpi-firmware && git push origin next
-[...]
 To https://github.com/notro/rpi-build-test
  * [new branch]      next -> next
-
 Target 'push' done
 
 $ cd rpi-firmware
