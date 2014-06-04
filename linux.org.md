@@ -6,7 +6,7 @@ The upstream kernel is developed to work with the [U-Boot](U-Boot) bootloader.
 The default config *bcm2835_defconfig* doesn't have MODULES support. Everything is built into the kernel proper (zImage).
 
 Here's a hack I tried combining *bcm2835_defconfig* with with the modules in *bcmrpi_defconfig*.  
-It builds and boots, but I haven't any more testing.
+It builds and boots, but I haven't done any more testing.
 
 Rakefile
 ```ruby
