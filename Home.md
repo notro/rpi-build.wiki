@@ -144,16 +144,8 @@ $ rpi-build use[stdlib] rpi_linux_master install
 $ sudo reboot
 $ uname -a
 Linux raspberrypi 3.12.20+ #1 PREEMPT Wed Jun 4 10:18:25 UTC 2014 armv6l GNU/Linux
-$ ifconfig
-eth0      Link encap:Ethernet  HWaddr b8:27:eb:39:78:8f
-          inet addr:192.168.10.167  Bcast:192.168.10.255  Mask:255.255.255.0
-          inet6 addr: fe80::ba27:ebff:fe39:788f/64 Scope:Link
-[...]
-lo        Link encap:Local Loopback
-          inet addr:127.0.0.1  Mask:255.0.0.0
-          inet6 addr: ::1/128 Scope:Host
-[...]
-
+$ ping6 -c1 ::1 | grep from
+64 bytes from ::1: icmp_seq=1 ttl=64 time=0.177 ms
 ```
 
 
@@ -352,13 +344,6 @@ $ cat /boot/.firmware_revision
 $ sudo reboot
 $ uname -a
 Linux raspberrypi 3.12.20+ #1 PREEMPT Tue Jun 3 22:17:21 CEST 2014 armv6l GNU/Linux
-$ ifconfig
-eth0      Link encap:Ethernet  HWaddr b8:27:eb:39:78:8f
-          inet6 addr: fe80::ba27:ebff:fe39:788f/64 Scope:Link
-
-lo        Link encap:Local Loopback
-          inet6 addr: ::1/128 Scope:Host
-
 ```
 
 
