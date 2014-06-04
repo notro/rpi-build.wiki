@@ -31,6 +31,8 @@ Installing rpi-build to /home/pi/rpi-build:
 $ rpi-build [option tasks] release target
 ```
 
+[Manual](Manual)
+
 Examples
 --------
 
