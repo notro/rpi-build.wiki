@@ -1,4 +1,4 @@
-U-Boot is used to load the vanilla kernel from linux.org.
+[U-Boot](http://www.denx.de/wiki/U-Boot/WebHome) is used to load the vanilla kernel from linux.org.
 
 
 Power on boot messages for the [:linux](https://github.com/notro/rpi-build-stdlib/blob/master/Rakefile) release using the [:uboot](https://github.com/notro/rpi-build-stdlib/blob/master/linux.rb) package
