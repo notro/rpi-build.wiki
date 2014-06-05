@@ -45,7 +45,7 @@ Heavy network to disk copy makes it sluggish. Probably the USB driver's fault.
 ([more](linux.org))
 
 ```text
-$ rpi-build use[stdlib] LINUX_ORG_VERSION=3.14.3 linux install
+$ rpi-build use[stdlib] KERNEL_ORG_VERSION=3.14.3 linux install
 Workdir: /home/pi/workdir
 (in /home/pi/rpi-build/stdlib)
 Release: linux
@@ -53,7 +53,7 @@ Package: issue106
 Package: rpi_tools
 Package: rpi_firmware
 Package: uboot
-Package: linux_org
+Package: kernel_org
 wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/raspberrypi-firmware-f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz' 'https://github.com/raspberrypi/firmware/archive/f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz'
 wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/git.denx.de--p-u-boot-u-boot-arm.git-cc49da249cf2f380d2fed5571fad65ce6494fc95.tar.bz2' 'http://git.denx.de/?p=u-boot/u-boot-arm.git;a=snapshot;h=cc49da249cf2f380d2fed5571fad65ce6494fc95;sf=tbz2'
 wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/linux-3.14.3.tar.xz' 'https://www.kernel.org/pub/linux/kernel/v3.x/linux-3.14.3.tar.xz'
