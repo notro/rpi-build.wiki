@@ -1,4 +1,4 @@
-[Vanilla](http://en.wikipedia.org/wiki/Vanilla_software) Linux has some support for the Raspberry Pi, but several drivers are still missing.  
+[Vanilla](http://en.wikipedia.org/wiki/Vanilla_software) [Linux](http://linux.org) has some support for the Raspberry Pi, but several drivers are still missing.  
 There is USB and networking support in 3.14, but the performance is not so good.
 
 The upstream kernel is developed to work with the [U-Boot](U-Boot) bootloader.
