@@ -118,9 +118,7 @@ Show the configuration changes
 ```text
 $ rpi-build use[stdlib] rpi_linux_master diffconfig
  IPV6 m -> y
- LOCALVERSION "" -> "+"
 ```
-When building from the raspberrypi/linux git repo, LOCALVERSION is set to + [automatically](http://lxr.free-electrons.com/source/scripts/setlocalversion) by make, but since we use a tarball, rpi-build must set it. rpi-update depends on this when copying modules.
 
 Build and install (this takes >11 hours)
 ```text
