@@ -41,7 +41,8 @@ Output and logs are filtered to highlight important commands.
 This takes > 3.5 hours
 
 I'm not sure if video works though. I used a serial console. There is USB and networking support now.  
-Heavy network to disk copy makes it sluggish. Probably the USB driver's fault.
+Heavy network to disk copy makes it sluggish. Probably the USB driver's fault.  
+([more](linux.org))
 
 ```text
 $ rpi-build use[stdlib] LINUX_ORG_VERSION=3.14.3 linux install
