@@ -1,4 +1,4 @@
-[Vanilla](http://en.wikipedia.org/wiki/Vanilla_software) [Linux](http://linux.org) has some support for the Raspberry Pi, but several drivers are still missing.  
+The [vanilla](http://en.wikipedia.org/wiki/Vanilla_software) [Linux kernel](http://kernel.org) has some support for the Raspberry Pi, but several drivers are still missing.  
 There is USB and networking support in 3.14, but the performance is not so good.
 
 The upstream kernel is developed to work with the [U-Boot](U-Boot) bootloader.
@@ -41,7 +41,7 @@ end
 
 
 # https://github.com/hackerspace/rpi-linux/commits/lr-usb
-package :hspace => :linux_org do
+package :hspace => :kernel_org do
   # WIP: mailbox: Add Broadcom BCM2835 mailbox driver
   download 'https://github.com/hackerspace/rpi-linux/commit/e9449e7fa704c96b3281fdc5ef055e9afa04e9d4.patch', 'bcm2835-ipc-dts.patch', 'WIP: bcm2835: Add Broadcom BCM2835 mailbox to the device tree'
   patch 'bcm2835-ipc-dts.patch'
@@ -132,8 +132,8 @@ EOM
 end
 
 
-release :linux_bcmrpi => [:issue106, :rpi_tools, :rpi_firmware, :uboot, :linux_org, :hspace] do
-  VAR['LINUX_ORG_VERSION'] ||= '3.14.3'
+release :linux_bcmrpi => [:issue106, :rpi_tools, :rpi_firmware, :uboot_bcm2835, :kernel_org, :hspace] do
+  VAR['KERNEL_ORG_VERSION'] ||= '3.14.3'
 end
 
 # the first action runs before all prerequisites (this only applies to release actions)
