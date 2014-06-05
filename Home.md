@@ -31,7 +31,10 @@ Installing rpi-build to /home/pi/rpi-build:
 $ rpi-build [option tasks] release target
 ```
 
-[Manual](Manual)
+* [Manual](Manual)  
+* [Standard library](https://github.com/notro/rpi-build-stdlib)
+* [FBTFT library](https://github.com/notro/fbtft-build)  
+  ```rpi-build admin addlib[notro/fbtft-build]```
 
 Examples
 --------
