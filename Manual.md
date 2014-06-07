@@ -201,6 +201,11 @@ Add content to the rpi-update post-install script
 Parameter:
 * str - Content to add
 
+##### insert_before(fn, search, insert)
+Insert string before search string in file fn.
+
+##### insert_after(fn, search, insert)
+Insert string after search string in file fn.
 
 #### Readme
 The Readme module provides a way to set the contents of the README.md file.
