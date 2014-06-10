@@ -466,3 +466,76 @@ $ dmesg | grep Hello
 [    0.031375] Hello from bcm2708_init()
 [    0.031980] Hello from bcm2708_init_led()
 ```
+
+
+### Experimental Device Tree support using raspberrypi/linux and bcmrpi_defconfig
+The support is implemented in the following way:
+
+Bootloader:  
+The VideoCore bootloader reads cmdline.txt, adds some parameters of it's own and passes it to kernel.img in the ATAGS.  
+kernel.img is a patched U-Boot bootloader that takes ATAG_CMDLINE and adds it to chosen/bootargs in the Device Tree.
+Then it loads the kernel: zImage  
+This way we don't have to change any drivers for the kernel to boot, everything it expects on the kernel commandline is there.  
+If we only use the VideoCore bootloader, we loose those special commandline arguments, and would need to patch a whole lot more,
+or if we keep those in the Device Tree, missing up on some changes done in /boot/config.txt.
+
+Changes to the kernel is:
+* Enable DT support (USE_OF) in the kernel config.
+* Add DT support to arch/arm/mach-bcm2708/bcm2708.c
+* Enable the Common Clock framework, use clk-bcm2835 and disable arch/arm/mach-bcm2708/clock.c
+* Add Device Tree IRQ mapping in arch/arm/mach-bcm2708/armctrl.c
+* Add pinctrl driver copied from drivers/pinctrl/pinctrl-bcm2835.c with a modified probe function
+
+With this setup it's now possible to add platform devices with the Device Tree.  
+To extend this to SPI and I2C, spi-bcm2708.c and i2c-bcm2708.c is also patched.
+
+Build
+```text
+rpi-build use[stdlib] log diffprep rpi_linux_dt_master build clean
+```
+
+Make diff ([posted here](https://gist.github.com/notro/3a6584962d8ae19e5988))
+```text
+rpi-build use[stdlib] rpi_linux_dt_master diff
+```
+
+Install
+```text
+rpi-build use[stdlib] rpi_linux_dt_master install SSHIP=<ip address of Raspberry Pi>
+```
+Reboot Pi
+```text
+$ dmesg | head -18
+[    0.000000] Booting Linux on physical CPU 0x0
+[    0.000000] Initializing cgroup subsys cpu
+[    0.000000] Initializing cgroup subsys cpuacct
+[    0.000000] Linux version 3.12.21++ (pi@raspi2) (gcc version 4.7.1 20120402 (prerelease) (crosstool-NG 1.15.2) ) #1 PREEMPT Tue Jun 10 21:36:28 CEST 2014
+[    0.000000] CPU: ARMv6-compatible processor [410fb767] revision 7 (ARMv7), cr=00c5387d
+[    0.000000] CPU: PIPT / VIPT nonaliasing data cache, VIPT nonaliasing instruction cache
+[    0.000000] Machine: BCM2708, model: Raspberry Pi Model B
+[    0.000000] cma: CMA: reserved 8 MiB at 1b000000
+[    0.000000] Memory policy: ECC disabled, Data cache writeback
+[    0.000000] On node 0 totalpages: 114688
+[    0.000000] free_area_init_node: node 0, pgdat c063cf50, node_mem_map c06f3000
+[    0.000000]   Normal zone: 896 pages used for memmap
+[    0.000000]   Normal zone: 0 pages reserved
+[    0.000000]   Normal zone: 114688 pages, LIFO batch:31
+[    0.000000] pcpu-alloc: s0 r0 d32768 u32768 alloc=1*32768
+[    0.000000] pcpu-alloc: [0] 0
+[    0.000000] Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 113792
+[    0.000000] Kernel command line: dma.dmachans=0x7f35 bcm2708_fb.fbwidth=656 bcm2708_fb.fbheight=416 bcm2708.boardrev=0xe bcm2708.serial=0x4939788f smsc95xx.macaddr=B8:27:EB:39:78:8F sdhci-bcm2708.emmc_clock_freq=250000000 vc_mem.mem_base=0x1ec00000 vc_mem.mem_size=0x20000000  earlyprintk loglevel=8 verbose debug dwc_otg.lpm_enable=0 console=ttyAMA0,115200 kgdboc=ttyAMA0,115200 console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 elevator=deadline rootwait dyndbg="module pinctrl_bcm2708 +p; file drivers/gpio/gpiolib.c +p; file drivers/of/platform.c +p; file kernel/irq/irqdomain.c +p; file kernel/irq/manage.c +p; file kernel/resource.c +p; file pinctrl/core.c +p; module pinctrl +p; module pinmux +p;"
+$ ls -l /proc/device-tree/
+total 0
+-r--r--r-- 1 root root  4 Jun 10 22:14 #address-cells
+dr-xr-xr-x 2 root root  0 Jun 10 22:14 aliases
+dr-xr-xr-x 8 root root  0 Jun 10 22:14 axi
+dr-xr-xr-x 2 root root  0 Jun 10 22:14 chosen
+dr-xr-xr-x 4 root root  0 Jun 10 22:14 clocks
+-r--r--r-- 1 root root 13 Jun 10 22:14 compatible
+dr-xr-xr-x 2 root root  0 Jun 10 22:14 framebuffer
+-r--r--r-- 1 root root  4 Jun 10 22:14 interrupt-parent
+dr-xr-xr-x 2 root root  0 Jun 10 22:14 memory
+-r--r--r-- 1 root root 21 Jun 10 22:14 model
+-r--r--r-- 1 root root  1 Jun 10 22:14 name
+-r--r--r-- 1 root root  4 Jun 10 22:14 #size-cells
+```
