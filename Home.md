@@ -369,3 +369,100 @@ $ sudo reboot
 $ uname -a
 Linux raspberrypi 3.14.4+ #1 PREEMPT Wed Jun 4 21:12:26 CEST 2014 armv6l GNU/Linux
 ```
+
+
+### Show diff use
+In this example I will show how to use the diff target.
+
+Rakefile
+```ruby
+require 'stdlib/base'
+require 'stdlib/rpi-linux'
+
+release :hello_linux => [:issue106, :rpi_tools, :rpi_firmware, :vboot, :rpi_linux] do
+  # This can be used instead of the diffprep task
+  # ENV['DIFFPREP'] = 'linux'
+
+  # When doing a lot of building, I don't want to unpack tools everytime, so I have unpacked it elsewhere
+  ENV['CROSS_COMPILE'] = '/home/pi/tools/arm-bcm2708/arm-bcm2708-linux-gnueabi/bin/arm-bcm2708-linux-gnueabi-'
+
+  target :patch do
+    insert_before workdir('linux/arch/arm/mach-bcm2708/bcm2708.c'), '	vc_cma_early_init();', <<'EOM'
+	printk("Hello from %s()\n", __func__);
+EOM
+  end
+end
+
+```
+
+Fetch, unpack, patch and prepare for diff
+```text
+$ rpi-build hello_linux diffprep patch
+```
+
+Add to workdir/linux/arch/arm/mach-bcm2708/bcm2708.c in bcm2708_init_led()
+```text
+	printk("Hello from %s()\n", __func__);
+```
+
+diff against 'unpack'
+```text
+$ rpi-build hello_linux diff
+```
+Show
+```text
+$ cat workdir/linux-unpack.patch
+diff --git a/arch/arm/mach-bcm2708/bcm2708.c b/arch/arm/mach-bcm2708/bcm2708.c
+index 95a47fa..5fb7a9e 100644
+--- a/arch/arm/mach-bcm2708/bcm2708.c
++++ b/arch/arm/mach-bcm2708/bcm2708.c
+@@ -778,6 +778,7 @@ void __init bcm2708_init(void)
+        int i;
+
+ #if defined(CONFIG_BCM_VC_CMA)
++       printk("Hello from %s()\n", __func__);
+        vc_cma_early_init();
+ #endif
+        printk("bcm2708.uart_clock = %d\n", uart_clock);
+@@ -983,6 +984,7 @@ static struct platform_device bcm2708_led_device = {
+
+ static void __init bcm2708_init_led(void)
+ {
++       printk("Hello from %s()\n", __func__);
+   bcm2708_leds[0].gpio = disk_led_gpio;
+   bcm2708_leds[0].active_low = disk_led_active_low;
+   platform_device_register(&bcm2708_led_device);
+```
+
+diff against 'patch'
+```text
+$ rpi-build hello_linux diff[patch]
+```
+Show
+```text
+$ cat workdir/linux-patch.patch
+diff --git a/arch/arm/mach-bcm2708/bcm2708.c b/arch/arm/mach-bcm2708/bcm2708.c
+index 99f511d..5fb7a9e 100644
+--- a/arch/arm/mach-bcm2708/bcm2708.c
++++ b/arch/arm/mach-bcm2708/bcm2708.c
+@@ -984,6 +984,7 @@ static struct platform_device bcm2708_led_device = {
+
+ static void __init bcm2708_init_led(void)
+ {
++       printk("Hello from %s()\n", __func__);
+   bcm2708_leds[0].gpio = disk_led_gpio;
+   bcm2708_leds[0].active_low = disk_led_active_low;
+   platform_device_register(&bcm2708_led_device);
+```
+
+Install
+```text
+$ rpi-build hello_linux install SSHIP=<ip>
+```
+
+Result
+```text
+$ dmesg | grep Hello
+[    0.031375] Hello from bcm2708_init()
+[    0.031980] Hello from bcm2708_init_led()
+```
