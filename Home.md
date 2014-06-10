@@ -539,3 +539,4 @@ dr-xr-xr-x 2 root root  0 Jun 10 22:14 memory
 -r--r--r-- 1 root root  1 Jun 10 22:14 name
 -r--r--r-- 1 root root  4 Jun 10 22:14 #size-cells
 ```
+Full [bootlog](https://gist.github.com/notro/9829e3ecea3da1d91d5e)
