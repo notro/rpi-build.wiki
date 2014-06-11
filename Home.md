@@ -1,3 +1,5 @@
+**Currently broken**
+
 rpi-build is a tool to build, install and release Linux kernels for the Raspberry Pi.
 
 This can be done on the Raspberry Pi itself, or on another build machine. [rpi-update](https://github.com/Hexxeh/rpi-update) is used to install the resulting kernel.  
