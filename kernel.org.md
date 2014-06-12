@@ -1,10 +1,99 @@
 The [vanilla](http://en.wikipedia.org/wiki/Vanilla_software) [Linux kernel](http://kernel.org) has some support for the Raspberry Pi, but several drivers are still missing.  
-There is USB and networking support in 3.14, but the performance is not so good.
+There is USB and networking support from 3.14.
 
 The upstream kernel is developed to work with the [U-Boot](U-Boot) bootloader.
 
 The default config *bcm2835_defconfig* doesn't have MODULES support. Everything is built into the kernel proper (zImage).
 
+### Performance
+
+I did some simple performance tests:
+* Disk writing is horrible: 700kB/s
+* Network/USB is slower: 3MB/s vs. 4MB/s
+
+#### Disk performance test
+Method: http://elinux.org/RPi_SD_cards#Performance
+
+SD-card: SanDisk Ultra 30MB/s 8GB
+
+BCM2708
+```text
+$ sync; time dd if=/dev/zero of=~/test.tmp bs=500K count=1024; time sync
+1024+0 records in
+1024+0 records out
+524288000 bytes (524 MB) copied, 29.8352 s, 17.6 MB/s
+
+real    0m29.851s
+user    0m0.000s
+sys     0m11.150s
+
+real    0m5.031s
+user    0m0.000s
+sys     0m0.140s
+$ dd if=~/test.tmp of=/dev/null bs=500K count=1024
+1024+0 records in
+1024+0 records out
+524288000 bytes (524 MB) copied, 28.0806 s, 18.7 MB/s
+$ rm ~/test.tmp
+$ uname -a
+Linux raspberrypi 3.12.21+ #689 PREEMPT Wed Jun 11 21:45:12 BST 2014 armv6l GNU/Linux
+```
+
+BCM2835
+```text
+$ sync; time dd if=/dev/zero of=~/test.tmp bs=500K count=1024; time sync
+1024+0 records in
+1024+0 records out
+524288000 bytes (524 MB) copied, 741.876 s, 707 kB/s
+
+real    12m42.016s
+user    0m0.050s
+sys     0m54.440s
+
+real    1m53.376s
+user    0m0.010s
+sys     0m0.010s
+$ dd if=~/test.tmp of=/dev/null bs=500K count=1024
+1024+0 records in
+1024+0 records out
+524288000 bytes (524 MB) copied, 35.5302 s, 14.8 MB/s
+$ rm ~/test.tmp
+$ uname -a
+Linux raspberrypi 3.15.0 #1 Wed Jun 11 20:03:03 UTC 2014 armv6l GNU/Linux
+```
+Write:  
+CPU: mmcqd/0:50-98%  
+SSH session is sluggish.
+
+Read:  
+CPU: 98% idle  
+SSH session responsive.
+
+#### Network throughput
+
+Server:
+```text
+$ nc -l 1122
+```
+
+BCM2708
+```text
+$ dd if=/dev/zero bs=256M count=1 | nc 192.168.10.92 1122
+268435456 bytes (268 MB) copied, 64.6543 s, 4.2 MB/s
+$ uname -a
+Linux raspberrypi 3.12.21+ #689 PREEMPT Wed Jun 11 21:45:12 BST 2014 armv6l GNU/Linux
+```
+
+BCM2835
+```text
+$ dd if=/dev/zero bs=256M count=1 | nc 192.168.10.92 1122
+268435456 bytes (268 MB) copied, 86.4303 s, 3.1 MB/s
+$ uname -a
+Linux raspberrypi 3.15.0 #1 Wed Jun 11 20:03:03 UTC 2014 armv6l GNU/Linux
+```
+
+
+### bcmrpi_defconfig
 Here's a hack I tried combining *bcm2835_defconfig* with with the modules in *bcmrpi_defconfig*.  
 It builds and boots, but I haven't done any more testing.
 
