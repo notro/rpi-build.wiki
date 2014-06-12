@@ -12,6 +12,24 @@ I did some simple performance tests:
 * Network/USB is slower: 3MB/s vs. 4MB/s
 
 #### Disk performance test
+
+**Read**
+
+SD card                     | BCM2708   | BCM2835
+----------------------------|----------:|----------:
+SanDisk Extreme 45MB/s 16GB | 18.5 MB/s | 15.3 MB/s 
+SanDisk Ultra 30MB/s 8GB    | 18.7 MB/s | 14.8 MB/s 
+SanDisk Class4 4GB          | 17.6 MB/s | 15.2 MB/s
+
+**Write**
+
+SD card                     | BCM2708   | BCM2835
+----------------------------|----------:|---------:
+SanDisk Extreme 45MB/s 16GB | 18.3 MB/s | 658 kB/s
+SanDisk Ultra 30MB/s 8GB    | 17.6 MB/s | 707 kB/s
+SanDisk Class4 4GB          |  6.8 MB/s | 713 kB/s
+
+##### Details
 Method: http://elinux.org/RPi_SD_cards#Performance
 
 SD-card: SanDisk Ultra 30MB/s 8GB
