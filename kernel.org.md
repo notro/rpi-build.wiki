@@ -1,5 +1,5 @@
 The [vanilla](http://en.wikipedia.org/wiki/Vanilla_software) [Linux kernel](http://kernel.org) has some support for the Raspberry Pi, but several drivers are still missing.  
-There is USB and networking support from 3.14.
+There is USB and networking support since 3.14.
 
 The upstream kernel is developed to work with the [U-Boot](U-Boot) bootloader.
 
