@@ -36,6 +36,8 @@ SD-card: SanDisk Ultra 30MB/s 8GB
 
 BCM2708
 ```text
+$ zgrep ARCH_BCM2 /proc/config.gz
+CONFIG_ARCH_BCM2708=y
 $ sync; time dd if=/dev/zero of=~/test.tmp bs=500K count=1024; time sync
 1024+0 records in
 1024+0 records out
@@ -59,6 +61,8 @@ Linux raspberrypi 3.12.21+ #689 PREEMPT Wed Jun 11 21:45:12 BST 2014 armv6l GNU/
 
 BCM2835
 ```text
+$ zgrep ARCH_BCM2 /proc/config.gz
+CONFIG_ARCH_BCM2835=y
 $ sync; time dd if=/dev/zero of=~/test.tmp bs=500K count=1024; time sync
 1024+0 records in
 1024+0 records out
