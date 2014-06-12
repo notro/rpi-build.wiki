@@ -1,8 +1,7 @@
-**Currently broken**
-
 rpi-build is a tool to build, install and release Linux kernels for the Raspberry Pi.
 
-This can be done on the Raspberry Pi itself, or on another build machine. [rpi-update](https://github.com/Hexxeh/rpi-update) is used to install the resulting kernel.  
+This can be done on the Raspberry Pi itself, or on another build machine.  
+[rpi-update](https://github.com/Hexxeh/rpi-update) is used to install the resulting kernel.  
 The resulting firmware can be installed directly from the build directory, or from github like the official Raspberry Pi kernel.
 
 ### Install
@@ -42,34 +41,37 @@ Examples
 --------
 Output and logs are filtered to highlight important commands.
 
-### Build and install Linux 3.14.3 from linux.org on the Raspberry Pi itself.
-This takes > 3.5 hours
+### Build and install Linux 3.15 from kernel.org on the Raspberry Pi itself.
+This takes ~3.5 hours
 
 I'm not sure if video works though. I used a serial console. There is USB and networking support now.  
-Heavy network to disk copy makes it sluggish. Probably the USB driver's fault.  
 ([more](linux.org))
 
 ```text
-$ rpi-build use[stdlib] KERNEL_ORG_VERSION=3.14.3 linux install
+$ rpi-build use[stdlib] linux install
 Workdir: /home/pi/workdir
+mkdir: created directory `/home/pi/workdir'
+mkdir: created directory `/home/pi/rpi-build/downloads'
 (in /home/pi/rpi-build/stdlib)
+KERNEL_ORG_VERSION = 3.15
 Release: linux
 Package: issue106
-Package: rpi_tools
-Package: rpi_firmware
-Package: uboot
-Package: kernel_org
-wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/raspberrypi-firmware-f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz' 'https://github.com/raspberrypi/firmware/archive/f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz'
-wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/git.denx.de--p-u-boot-u-boot-arm.git-cc49da249cf2f380d2fed5571fad65ce6494fc95.tar.bz2' 'http://git.denx.de/?p=u-boot/u-boot-arm.git;a=snapshot;h=cc49da249cf2f380d2fed5571fad65ce6494fc95;sf=tbz2'
-wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/linux-3.14.3.tar.xz' 'https://www.kernel.org/pub/linux/kernel/v3.x/linux-3.14.3.tar.xz'
+Package: raspberrypi_tools
+Package: raspberrypi_firmware
+Package: uboot_bcm2835
+Package: uboot_arm
+Package: kernelorg_linux
+wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/raspberrypi-firmware-b0fc17c2368ec1db930fa8c62ee1c2b8e0b87706.tar.gz' 'https://github.com/raspberrypi/firmware/archive/b0fc17c2368ec1db930fa8c62ee1c2b8e0b87706.tar.gz'
+wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/git.denx.de--p-u-boot-u-boot-arm.git-0a26e1d6c394aacbf1153977b7348d1dff85db3f.tar.bz2' 'http://git.denx.de/?p=u-boot/u-boot-arm.git;a=snapshot;h=0a26e1d6c394aacbf1153977b7348d1dff85db3f;sf=tbz2'
+wget --progress=dot:mega -O '/home/pi/rpi-build/downloads/linux-3.15.tar.xz' 'https://www.kernel.org/pub/linux/kernel/v3.x/linux-3.15.tar.xz'
 Target 'fetch' done
 
-tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/raspberrypi-firmware-f15c3b5e4018b974de30d95d3173b1e936f66bd7.tar.gz
-tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/git.denx.de--p-u-boot-u-boot-arm.git-cc49da249cf2f380d2fed5571fad65ce6494fc95.tar.bz2
-tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/linux-3.14.3.tar.xz
+tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/raspberrypi-firmware-b0fc17c2368ec1db930fa8c62ee1c2b8e0b87706.tar.gz
+tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/git.denx.de--p-u-boot-u-boot-arm.git-0a26e1d6c394aacbf1153977b7348d1dff85db3f.tar.bz2
+tar -x --checkpoint=100 --checkpoint-action=dot -C /home/pi/workdir -f /home/pi/rpi-build/downloads/linux-3.15.tar.xz
 Target 'unpack' done
 
-Linux kernel version: 3.14.3
+Linux kernel version: 3.15
 Target 'patch' done
 
 cd /home/pi/workdir/linux && ARCH=arm  make bcm2835_defconfig
@@ -86,6 +88,10 @@ cd /home/pi/workdir/u-boot &&  ./MAKEALL --continue rpi_b
 /home/pi/workdir/u-boot/tools/mkimage -T script -d /home/pi/workdir/boot.scr /home/pi/workdir/boot.scr.uimg
 Target 'kbuild' done
 
+mkdir /home/pi/workdir/modules
+Loadable kernel module support is disabled
+mkdir -p /home/pi/workdir/modules/lib/modules
+touch /home/pi/workdir/modules/lib/modules/dummy
 cd /home/pi/workdir/linux && ARCH=arm  make INSTALL_MOD_PATH=/home/pi/workdir/modules firmware_install
 Target 'kmodules' done
 
@@ -95,14 +101,28 @@ rm -rf /home/pi/workdir/out
 mkdir -p /home/pi/workdir/out
 Target 'build' done
 
-Update rpi-update to ensure FW_REPOLOCAL support:
-sudo wget https://raw.github.com/Hexxeh/rpi-update/master/rpi-update -O /usr/bin/rpi-update && sudo chmod +x /usr/bin/rpi-update
-sudo UPDATE_SELF=0 SKIP_BACKUP=1 SKIP_REPODELETE=0 SKIP_DOWNLOAD=1 FW_REPOLOCAL=/home/pi/workdir/out rpi-update '2014-06-03 22:00:41 +0000'
+sudo UPDATE_SELF=0 SKIP_BACKUP=1 SKIP_REPODELETE=1 SKIP_DOWNLOAD=1 FW_REPOLOCAL=/home/pi/workdir/out rpi-update '2014-06-11 20:14:20 +0000'
+ *** Raspberry Pi firmware updater by Hexxeh, enhanced by AndrewS and Dom
+ *** Running pre-install script
+     Work around rpi-update issue #106
+ *** Updating firmware
+ *** Updating kernel modules
+ *** Updating VideoCore libraries
+ *** Using HardFP libraries
+ *** Updating SDK
+ *** Running ldconfig
+ *** Storing current firmware revision
+ *** Running post-install script
+     /lib/firmware
+ *** Deleting downloaded files
+ *** Syncing changes to disk
+ *** If no errors appeared, your firmware was successfully updated to 2014-06-11 20:14:20 +0000
+ *** A reboot is needed to activate the new firmware
 Target 'install' done
 
 $ sudo reboot
 $ uname -a
-Linux raspberrypi 3.14.3 #1 Tue Jun 3 21:49:39 UTC 2014 armv6l GNU/Linux
+Linux raspberrypi 3.15.0 #1 Wed Jun 11 20:03:03 UTC 2014 armv6l GNU/Linux
 
 ```
 The result is in workdir/out
@@ -117,30 +137,29 @@ It will download the kernel source that matches the latest raspberrypi/firmware 
 Start menuconfig and change:
 Networking support --> Networking options --> The IPv6 protocol : Press y which makes the M a star, then Exit
 ```text
-$ rpi-build use[stdlib] rpi_linux_master menuconfig
+$ rpi-build use[stdlib] rpi_linux menuconfig
 ```
 Show the configuration changes
 ```text
-$ rpi-build use[stdlib] rpi_linux_master diffconfig
+$ rpi-build use[stdlib] rpi_linux diffconfig
  IPV6 m -> y
 ```
 
-Build and install (this takes >11 hours)
+Build and install (this takes ~11 hours)
 ```text
-$ rpi-build use[stdlib] rpi_linux_master install
+$ rpi-build use[stdlib] rpi_linux install
 $ sudo reboot
 $ uname -a
-Linux raspberrypi 3.12.20+ #1 PREEMPT Wed Jun 4 10:18:25 UTC 2014 armv6l GNU/Linux
+Linux raspberrypi 3.12.21+ #1 PREEMPT Thu Jun 12 09:18:29 UTC 2014 armv6l GNU/Linux
 $ ping6 -c1 ::1 | grep from
 64 bytes from ::1: icmp_seq=1 ttl=64 time=0.177 ms
 ```
 
 
-
-### IPv6 kernel built on Ubuntu 14.04
+### IPv6 kernel built on Ubuntu 12.04
 Task: Release a kernel based on the offical one with IPv6 built into the kernel proper.
 
-Building takes ~90mins on my old machine running on one core.
+Building takes ~40mins on my old quad core machine.
 
 Install ruby: sudo apt-get install ruby1.9.1  
 Install rpi-build and run it to install dependencies.  
@@ -161,10 +180,7 @@ Clone the firmware repo (the name 'rpi-firmware' let's rpi-build pick it up auto
 git clone https://github.com/notro/rpi-build-test rpi-firmware
 ```
 Create file: Rakefile
-```text
-# Packages :issue106, :rpi_tools, :rpi_firmware
-require 'stdlib/base'
-# Package :rpi_linux
+```ruby
 require 'stdlib/rpi-linux'
 
 package :ipv6 do
@@ -174,7 +190,7 @@ package :ipv6 do
   config 'IPV6', :enable
 end
 
-release :ipv6_linux => [:issue106, :rpi_tools, :rpi_firmware, :rpi_linux, :ipv6] do
+release :ipv6_linux => [:rpi_linux_common, :ipv6] do
   Readme.body = """
 Changelog
 ---------
@@ -196,7 +212,7 @@ $ rpi-build log ipv6_linux build
 Temporary logfile: /tmp/rpi-build20140603-7377-ebrpf5.log
 
 $ head workdir/build.log
-Start: 2014-06-03 20:53:21 +0200
+Start: 2014-06-12 15:23:04 +0200
 
 Commandline arguments: log ipv6_linux build
 
@@ -205,27 +221,28 @@ Workdir: /home/pi/ipv6/workdir
 $ tail workdir/build.log
 Target 'build' done
 
-End: 2014-06-03 22:22:29 +0200
+End: 2014-06-12 15:59:53 +0200
 
 ```
 Then we test the kernel before we release it:
 ```text
 $ rpi-build ipv6_linux install SSHIP=<ip address of Raspberry Pi>
+
 cd /home/pi/ipv6/workdir/out; tar -zcf /home/pi/ipv6/workdir/archive.tar.gz *
 Target 'archive' done
 
-sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.167 "rm -rf rpi-build-archive; mkdir rpi-build-archive"
-cat /home/pi/ipv6/workdir/archive.tar.gz | sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.167 "cd rpi-build-archive; tar zxvf -"
+sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.162 "rm -rf rpi-build-archive; mkdir rpi-build-archive"
+cat /home/pi/ipv6/workdir/archive.tar.gz | sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.162 "cd rpi-build-archive; tar zxvf -"
 Target 'transfer' done
 
-sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.167 "stat --printf=%Y /usr/bin/rpi-update"
-sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.167 "sudo UPDATE_SELF=0 SKIP_BACKUP=1 SKIP_REPODELETE=0 SKIP_DOWNLOAD=1 FW_REPOLOCAL=rpi-build-archive rpi-update '2014-06-04 00:14:43 +0200' 1>&2"
+sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.162 "stat --printf=%Y /usr/bin/rpi-update"
+sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no  pi@192.168.10.162 "sudo UPDATE_SELF=0 SKIP_BACKUP=1 SKIP_REPODELETE=0 SKIP_DOWNLOAD=1 FW_REPOLOCAL=rpi-build-archive rpi-update '2014-06-12 13:41:53 +0200' 1>&2"
  *** Raspberry Pi firmware updater by Hexxeh, enhanced by AndrewS and Dom
  *** Running pre-install script
      Work around rpi-update issue #106
  *** Updating firmware
  *** Updating kernel modules
- *** depmod 3.12.20+
+ *** depmod 3.12.21+
  *** Updating VideoCore libraries
  *** Using HardFP libraries
  *** Updating SDK
@@ -235,28 +252,31 @@ sshpass -e ssh -o LogLevel=quiet -o UserKnownHostsFile=/dev/null -o StrictHostKe
      /lib/firmware
  *** Deleting downloaded files
  *** Syncing changes to disk
- *** If no errors appeared, your firmware was successfully updated to 2014-06-04 00:14:43 +0200
+ *** If no errors appeared, your firmware was successfully updated to 2014-06-12 13:41:53 +0200
  *** A reboot is needed to activate the new firmware
-
 Target 'install' done
 
 ```
 On the Pi:
 ```text
 $ cat /boot/.firmware_revision
-2014-06-04 00:14:43 +0200
+2014-06-12 16:09:13 +0200
 $ sudo reboot
 $ uname -a
-Linux raspberrypi 3.12.20+ #1 PREEMPT Tue Jun 3 22:17:21 CEST 2014 armv6l GNU/Linux
+Linux raspberrypi 3.12.21+ #1 PREEMPT Thu Jun 12 15:56:02 CEST 2014 armv6l GNU/Linux
 ```
 Release it
 ```text
 $ rpi-build ipv6_linux commit
 Workdir: /home/pi/ipv6/workdir
+Target 'readme' done
+
 rm -rf /home/pi/ipv6/rpi-firmware/*
 cp -a /home/pi/ipv6/workdir/out/* /home/pi/ipv6/rpi-firmware
 rm -rf /home/pi/ipv6/rpi-firmware/modules/*/{source,build}
 cp /home/pi/ipv6/workdir/build.log /home/pi/ipv6/rpi-firmware
+cd /home/pi/ipv6/rpi-firmware && git checkout -q master
+cd /home/pi/ipv6/rpi-firmware && git add .
 cd /home/pi/ipv6/rpi-firmware && git commit -a -m "Linux kernel with builtin IPv6 support
 
 Based on the offical kernel.
@@ -264,37 +284,33 @@ Based on the offical kernel.
 Target 'commit' done
 
 $ rpi-build ipv6_linux push
+Workdir: /home/pi/ipv6/workdir
+
+cd /home/pi/ipv6/rpi-firmware && git checkout -q master
+cd /home/pi/ipv6/rpi-firmware && git rev-parse --abbrev-ref HEAD
 cd /home/pi/ipv6/rpi-firmware && git push origin master
 Username for 'https://github.com': notro
 Password for 'https://notro@github.com':
-Counting objects: 2035, done.
-Compressing objects: 100% (1884/1884), done.
-Writing objects: 100% (2033/2033), 21.65 MiB | 1.74 MiB/s, done.
-Total 2033 (delta 349), reused 0 (delta 0)
 To https://github.com/notro/rpi-build-test
-   268ad2e..127b06a  master -> master
-
+   459cda3..9e2d5cd  master -> master
 Target 'push' done
 
 $ cd rpi-firmware
 $ git status
-On branch master
-Your branch is up-to-date with 'origin/master'.
-
-nothing to commit, working directory clean
-
+# On branch master
+nothing to commit (working directory clean)
 $ git log
-commit 127b06ab1fefea32a24f3fc6d320e97741da3673
+commit 9e2d5cd1eefaf0673fde1ae0204f1af5fd1a7df9
 Author: notro <notro@tronnes.org>
-Date:   Wed Jun 4 17:29:27 2014 +0200
+Date:   Thu Jun 12 16:11:45 2014 +0200
 
     Linux kernel with builtin IPv6 support
 
     Based on the offical kernel.
 
-commit 268ad2e55e1bc49dab2e5d40f21aff7f8fd497e7
+commit 459cda3d5607b237ebbb4daf8438824a42f8d396
 Author: notro <notro@tronnes.org>
-Date:   Tue Jun 3 20:50:10 2014 +0200
+Date:   Thu Jun 12 15:13:33 2014 +0200
 
     Initial commit
 
@@ -304,24 +320,24 @@ Then as a last test on the Pi:
 ```text
 $ sudo REPO_URI=https://github.com/notro/rpi-build-test rpi-update
 $ cat /boot/.firmware_revision
-127b06ab1fefea32a24f3fc6d320e97741da3673
+9e2d5cd1eefaf0673fde1ae0204f1af5fd1a7df9
 $ sudo reboot
 $ uname -a
-Linux raspberrypi 3.12.20+ #1 PREEMPT Tue Jun 3 22:17:21 CEST 2014 armv6l GNU/Linux
+Linux raspberrypi 3.12.21+ #1 PREEMPT Thu Jun 12 15:56:02 CEST 2014 armv6l GNU/Linux
 ```
 
 
 
-### IPv6 kernel version 3.14 on the next branch
-Here we build on the previous example and add a next branch to our firmware repo.
+### IPv6 kernel version 3.15 on the 'latest' branch
+Here we build on the previous example and add a 'latest' branch to our firmware repo.
 
 Add to Rakefile
-```text
-release :ipv6_linux_next => [:issue106, :rpi_tools, :rpi_firmware, :rpi_linux, :ipv6] do
-  # raspberrypi/linux branch
-  VAR['RPI_LINUX_BRANCH'] = 'rpi-3.14.y'
+```ruby
+release :ipv6_linux_latest => [:rpi_linux_common, :ipv6] do
+  VAR['RASPBERRYPI_LINUX_BRANCH'] = raspberrypi_linux_latest
+  info "RASPBERRYPI_LINUX_BRANCH = #{ENV['RASPBERRYPI_LINUX_BRANCH']}"
   # notro/rpi-build-test branch
-  VAR['FW_BRANCH'] = 'next'
+  VAR['FW_BRANCH'] = 'latest'
 
   Readme.body = """
 Changelog
@@ -338,38 +354,43 @@ end
 ```
 Clean (delete workdir), build and commit
 ```text
-rpi-build log ipv6_linux_next commit clean
+$ rpi-build log ipv6_linux_latest commit clean
+
+RASPBERRYPI_LINUX_BRANCH = rpi-3.15.y
 
 ```
 Push
 ```text
-$ rpi-build ipv6_linux_next push
-cd /home/pi/ipv6/rpi-firmware && git push origin next
+$ rpi-build ipv6_linux_latest push
+cd /home/pi/ipv6/rpi-firmware && git push origin latest
+Username for 'https://github.com': notro
+Password for 'https://notro@github.com':
 To https://github.com/notro/rpi-build-test
- * [new branch]      next -> next
+ * [new branch]      latest -> latest
 Target 'push' done
 
 $ cd rpi-firmware
 $ git branch
+* latest
   master
-* next
 $ git log -1
-commit cf9d329e7dc9612f37fb1fcc5920ef338a4dcde5
+commit 793e1819ebe37b6e13dc24b7cdedf8e0e897ae2e
 Author: notro <notro@tronnes.org>
-Date:   Wed Jun 4 21:18:06 2014 +0200
+Date:   Thu Jun 12 16:53:32 2014 +0200
 
     Linux kernel with builtin IPv6 support
 
-    Based on the offical kernel 3.14.4+
+    Based on the offical kernel 3.15.0+
 ```
 Install on the Pi
 ```text
-$ sudo REPO_URI=https://github.com/notro/rpi-build-test BRANCH=next rpi-update
+$ sudo REPO_URI=https://github.com/notro/rpi-build-test BRANCH=latest rpi-update
 $ cat /boot/.firmware_revision
-cf9d329e7dc9612f37fb1fcc5920ef338a4dcde5
+793e1819ebe37b6e13dc24b7cdedf8e0e897ae2e
 $ sudo reboot
 $ uname -a
-Linux raspberrypi 3.14.4+ #1 PREEMPT Wed Jun 4 21:12:26 CEST 2014 armv6l GNU/Linux
+Linux raspberrypi 3.15.0+ #1 PREEMPT Thu Jun 12 16:50:44 CEST 2014 armv6l GNU/Linux
+
 ```
 
 
@@ -378,10 +399,9 @@ In this example I will show how to use the diff target.
 
 Rakefile
 ```ruby
-require 'stdlib/base'
 require 'stdlib/rpi-linux'
 
-release :hello_linux => [:issue106, :rpi_tools, :rpi_firmware, :vboot, :rpi_linux] do
+release :hello_linux => :rpi_linux_common do
   # This can be used instead of the diffprep task
   # ENV['DIFFPREP'] = 'linux'
 
@@ -493,17 +513,17 @@ To extend this to SPI and I2C, spi-bcm2708.c and i2c-bcm2708.c is also patched.
 
 Build
 ```text
-rpi-build use[stdlib] log diffprep rpi_linux_dt_master build clean
+rpi-build use[stdlib] log diffprep rpi_linux_dt build clean
 ```
 
 Make diff ([posted here](https://gist.github.com/notro/3a6584962d8ae19e5988))
 ```text
-rpi-build use[stdlib] rpi_linux_dt_master diff
+rpi-build use[stdlib] rpi_linux_dt diff
 ```
 
 Install
 ```text
-rpi-build use[stdlib] rpi_linux_dt_master install SSHIP=<ip address of Raspberry Pi>
+rpi-build use[stdlib] rpi_linux_dt install SSHIP=<ip address of Raspberry Pi>
 ```
 Reboot Pi
 ```text
