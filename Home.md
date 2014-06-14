@@ -33,6 +33,8 @@ $ rpi-build [option tasks] release target
 ```
 
 * [Manual](Manual)  
+
+The libraries are a good place to see how to make packages
 * [Standard library](https://github.com/notro/rpi-build-stdlib)
 * [FBTFT library](https://github.com/notro/fbtft-build)  
   ```rpi-build admin addlib[notro/fbtft-build]```
