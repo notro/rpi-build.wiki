@@ -171,7 +171,8 @@ git config --global user.name "your name"
 git config --global user.email "your email"
 ```
 
-Create a github repo with a README so it can be cloned (Initialize this repository with a README).
+Create a github repo with a README so it can be cloned (Initialize this repository with a README).  
+Used in this example: https://github.com/notro/rpi-build-test
 
 Create a release directory
 ```text
