@@ -110,7 +110,7 @@ Optional parameter:
 Searches for file fn in:
 * Current Rakefile directory
 * workdir
-* directories from required files beneath RPI_BUILD_DIR (i.e. libraries)
+* directories for required files beneath RPI_BUILD_DIR (i.e. libraries)
 
 #### VAR
 VAR is a special way to handle environment variables. ENV is the the standard way.  
