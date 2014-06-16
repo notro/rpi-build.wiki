@@ -106,6 +106,12 @@ Gives the path to the download_dir
 Optional parameter:
 * file - Return the path to this file in the download directory.
 
+##### findfile(fn)
+Searches for file fn in:
+* Current Rakefile directory
+* workdir
+* directories from required files beneath RPI_BUILD_DIR (i.e. libraries)
+
 #### VAR
 VAR is a special way to handle environment variables. ENV is the the standard way.  
 When an environment variable is accessed through VAR:
@@ -212,6 +218,10 @@ Insert string before search string in file fn.
 
 ##### insert_after(fn, search, insert)
 Insert string after search string in file fn.
+
+##### replace(fn, search, replac)
+Replace string search with string replace in file fn.
+
 
 #### Readme
 The Readme module provides a way to set the contents of the README.md file.
