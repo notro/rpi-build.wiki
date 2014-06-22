@@ -110,6 +110,7 @@ Optional parameter:
 Searches for file fn in:
 * Current Rakefile directory
 * workdir
+* download_dir
 * directories for required files beneath RPI_BUILD_DIR (i.e. libraries)
 
 #### VAR
