@@ -116,8 +116,16 @@ Linux raspberrypi 3.15.0 #1 Wed Jun 11 20:03:03 UTC 2014 armv6l GNU/Linux
 
 
 ### bcmrpi_defconfig
-Here's a hack I tried combining *bcm2835_defconfig* with with the modules in *bcmrpi_defconfig*.  
+Here's a hack I tried combining *bcm2835_defconfig* with with the modules in *bcmrpi_defconfig* and adding patches by Lubomir Rintel.  
 It builds and boots, but I haven't done any more testing.
+
+**Update:**  
+Lubomir Rintel (22-06-2014 [email](http://lists.infradead.org/pipermail/linux-rpi-kernel/2014-June/000935.html))
+> As the work on common mailbox framework progressed, I've updated the
+> driver to work with v7 of it (I've also ported the cpufreq and vchiq
+> drivers, ...
+
+https://github.com/hackerspace/rpi-linux/commits/lr-vchiq-new-mailbox
 
 Rakefile
 ```ruby
