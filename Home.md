@@ -1,3 +1,7 @@
+**Discontinued**  
+2015-02-11  
+I haven't got the time to maintain this anymore. If anyone want's to pick it up, please do.
+
 rpi-build is a tool to build, install and release Linux kernels for the Raspberry Pi.
 
 This can be done on the Raspberry Pi itself, or on another build machine.  
